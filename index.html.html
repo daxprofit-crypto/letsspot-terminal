@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>LetSpot · live vision terminal</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0a0e14; --panel:#11161f; --panel2:#151c28; --line:#1d2634;
+  --cyan:#35e0e0; --cyan-dim:#1fa8a8; --orange:#ff8c1a; --green:#2ecc71;
+  --red:#ff5a5a; --grey:#8b95a5; --text:#e8edf4; --muted:#5a6577;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;padding-bottom:76px}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.tab{display:none}.tab.active{display:block}
+h1{font-size:30px;font-weight:800;letter-spacing:-.5px}
+h2{font-size:20px;font-weight:700;margin-bottom:10px}
+h3{font-size:15px;color:var(--cyan);margin:14px 0 6px}
+p{line-height:1.55;color:#c4cdd9;margin-bottom:10px;font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.badge{display:inline-block;font-size:11px;letter-spacing:2px;color:var(--cyan);border:1px solid rgba(53,224,224,.35);border-radius:20px;padding:5px 14px;margin:10px 0}
+.sub{color:var(--muted);font-size:13px;letter-spacing:1px;margin-top:4px}
+.center{text-align:center}
+
+/* ---- Анимация логотипа «Солнце истины и крутящаяся вселенная» ---- */
+@keyframes orbitSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes sunGlow {
+  0%, 100% { opacity: 0.22; transform: scale(1); }
+  50% { opacity: 0.42; transform: scale(1.18); }
+}
+.universe-ring {
+  transform-origin: 60px 60px;
+  animation: orbitSpin 16s linear infinite;
+}
+.sun-halo {
+  transform-origin: 60px 60px;
+  animation: sunGlow 3.2s ease-in-out infinite;
+}
+
+/* ---- header ---- */
+header{position:sticky;top:0;background:rgba(10,14,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;max-width:720px;margin:0 auto}
+.hd-left{display:flex;align-items:center;gap:10px}
+.hd svg{width:38px;height:38px}
+.hd .t{font-size:16px;font-weight:800}
+.hd .s{font-size:9px;color:var(--cyan);letter-spacing:2px}
+.gpu-pill{font-size:10px;color:var(--green);background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.3);padding:4px 9px;border-radius:12px;font-weight:700;letter-spacing:.4px}
+
+/* ---- tabs bottom ---- */
+nav{position:fixed;bottom:0;left:0;right:0;background:#0d1219;border-top:1px solid var(--line);display:flex;z-index:20}
+nav button{flex:1;background:none;border:none;color:var(--grey);font-size:10px;font-weight:700;letter-spacing:.6px;padding:13px 2px 15px;cursor:pointer;border-bottom:2px solid transparent;text-transform:uppercase}
+nav button.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+
+/* ---- cards / showcase ---- */
+.swipe{display:flex;gap:12px;overflow-x:auto;padding:4px 0 12px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.swipe::-webkit-scrollbar{display:none}
+.mcard{min-width:270px;scroll-snap-align:start;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;flex-shrink:0}
+.mcard .lg{font-size:11px;color:var(--muted);margin-bottom:6px}
+.mcard .tm{font-weight:700;font-size:14px;margin-bottom:8px}
+.mcard .min{font-size:11px;color:var(--cyan)}
+.probb{display:flex;gap:6px;margin:8px 0;font-size:11px}
+.probb div{flex:1}
+.bar{height:7px;border-radius:4px;background:#1b2330;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.p1 .bar i{background:var(--orange)}.px .bar i{background:#aab6c8}.p2 .bar i{background:var(--green)}
+.verd{font-size:11px;font-weight:700;margin-top:4px}
+.w{color:var(--green)}.l{color:var(--red)}
+.brier{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.brow{display:flex;align-items:center;gap:8px;margin:5px 0}
+.brow span{width:86px;flex-shrink:0}
+.brow .bar{flex:1;margin:0}
+.brow b{width:34px;text-align:right}
+/* ---- live radar ---- */
+.livecard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;position:relative;overflow:hidden}
+.saldo{font-size:40px;font-weight:800;line-height:1}
+.saldo.pos{color:var(--green)}.saldo.neg{color:var(--red)}.saldo.mid{color:#aab6c8}
+.telem{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.telem div{background:#0d131d;border:1px solid #1a2433;border-radius:8px;padding:7px 8px;text-align:center}
+.telem span{display:block;font-size:9.5px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.telem b{display:block;font-size:13px;color:var(--text);margin-top:2px}
+.pulse{height:34px;margin:8px 0;position:relative}
+.pulse svg{width:100%;height:100%}
+.phase{display:inline-block;font-size:11px;font-weight:700;padding:4px 12px;border-radius:12px;background:rgba(53,224,224,.12);color:var(--cyan)}
+.pulse .line{animation:pl 1.2s linear infinite}
+@keyframes pl{from{stroke-dashoffset:0}to{stroke-dashoffset:-200}}
+.bigteam{font-size:15px;font-weight:700}
+.livetime{font-size:11px;color:var(--muted)}
+
+/* ---- calculator ---- */
+.calc input{width:100%;background:#0d131d;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px;font-size:18px;font-weight:700;margin:4px 0 10px}
+.calc label{font-size:12px;color:var(--muted)}
+.edge{font-size:34px;font-weight:800}
+.edge.pos{color:var(--green)}.edge.neg{color:var(--red)}
+.note{font-size:11px;color:var(--muted);line-height:1.45}
+
+/* ---- tariffs ---- */
+.tarif{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;position:relative}
+.tarif.hot{border-color:var(--cyan);box-shadow:0 0 24px rgba(53,224,224,.08)}
+.tarif .nm,.panel .nm{font-weight:800;font-size:16px}
+.tarif .pr,.panel .pr{font-size:28px;font-weight:800;color:var(--cyan);margin:6px 0}
+.tarif .pr small{font-size:13px;color:var(--muted);font-weight:400}
+.tarif ul,.panel ul{list-style:none;margin:10px 0}
+.tarif li,.panel li{font-size:13px;color:#c4cdd9;padding:4px 0 4px 20px;position:relative}
+.tarif li::before,.panel li::before{content:"—";position:absolute;left:0;color:var(--cyan)}
+.tarif .stars{font-size:12px;color:var(--muted);margin-top:8px}
+.stars-ico{color:#2ea6ff}
+.pay{display:block;width:100%;background:var(--cyan);color:#062a2a;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;margin-top:10px}
+.pay.alt{background:rgba(46,166,255,.15);color:#6cc4ff;border:1px solid rgba(46,166,255,.4);margin-top:8px}
+.lock{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+
+/* ---- agreement ---- */
+.agr{font-size:11.5px;color:#8b95a5;line-height:1.55}
+.agr b{color:#c4cdd9}
+.agr p{margin-bottom:8px;font-size:11.5px}
+
+/* ---- schedule ---- */
+.sched .row{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;align-items:baseline}
+.sched .d{color:var(--cyan);font-weight:700;width:44px;flex-shrink:0}
+.sched .lgg{color:var(--muted);font-size:11px;width:90px;flex-shrink:0}
+.lig{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin:16px 0 4px}
+
+/* ---- report ---- */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;color:var(--muted);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line)}
+td{padding:7px 4px;border-bottom:1px solid rgba(29,38,52,.6)}
+.ok{color:var(--green)}.miss{color:var(--red)}
+.kpi{display:flex;gap:10px;margin-bottom:14px}
+.kpi div{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.kpi b{font-size:22px;display:block}
+.kpi span{font-size:10px;color:var(--muted);letter-spacing:.5px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <div class="hd-left">
+      <svg viewBox="0 0 120 120" fill="none">
+        <g class="universe-ring" stroke="#35e0e0" stroke-width="4" stroke-linecap="round">
+          <path d="M 60 10 A 50 50 0 0 1 108 46" />
+          <path d="M 106 78 A 50 50 0 0 1 32 101" />
+          <path d="M 12 74 A 50 50 0 0 1 38 15" stroke-dasharray="16 10" />
+        </g>
+        <path d="M 43 39 H 33 V 81 H 43" stroke="#35e0e0" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M 77 39 H 87 V 81 H 77" stroke="#35e0e0" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle class="sun-halo" cx="60" cy="60" r="18" fill="#ff8c1a"/>
+        <circle cx="60" cy="60" r="10.5" fill="#ff8c1a"/>
+      </svg>
+      <div><div class="t">LetSpot</div><div class="s">LIVE VISION · TERMINAL</div></div>
+    </div>
+    <div class="gpu-pill" id="gpu-status">● GPU T4 · ONLINE</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ ПРИВЕТСТВИЕ ============ -->
+<section class="tab active" id="tab-intro">
+  <div class="center">
+    <svg viewBox="0 0 120 120" style="width:170px;height:170px;margin:14px auto 0;display:block" fill="none">
+      <defs>
+        <filter id="sunBlur" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="3.5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <radialGradient id="truthSun" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffe09e"/>
+          <stop offset="55%" stop-color="#ff8c1a"/>
+          <stop offset="100%" stop-color="#e65c00"/>
+        </radialGradient>
+      </defs>
+      <g class="universe-ring" filter="url(#sunBlur)" stroke="#35e0e0" stroke-width="3.4" stroke-linecap="round">
+        <path d="M 60 10 A 50 50 0 0 1 108 46" />
+        <path d="M 106 78 A 50 50 0 0 1 32 101" />
+        <path d="M 12 74 A 50 50 0 0 1 38 15" stroke-dasharray="16 10" />
+      </g>
+      <g filter="url(#sunBlur)" stroke="#35e0e0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 43 39 H 33 V 81 H 43" />
+        <path d="M 77 39 H 87 V 81 H 77" />
+      </g>
+      <circle class="sun-halo" cx="60" cy="60" r="19" fill="#ff8c1a"/>
+      <circle cx="60" cy="60" r="11" fill="url(#truthSun)" filter="url(#sunBlur)"/>
+    </svg>
+    <div class="badge">LS · AI SPATIAL ANALYTICS TERMINAL</div>
+    <h1>LetSpot</h1>
+    <div class="sub">live vision · terminal</div>
+    <div id="tg-user-badge" style="font-size:11.5px;color:var(--orange);margin-top:8px;font-weight:700">★ СТАТУС РАННЕГО ДОСТУПА ЗАКРЕПЛЯЕТСЯ НАВСЕГДА</div>
+  </div>
+
+  <div class="panel" style="margin-top:20px">
+    <h3>Технологическая суть</h3>
+    <p><b style="color:var(--cyan)">Lets Spot (LS)</b> — платформа пространственной аналитики на базе искусственного интеллекта. Система работает в связке <b>«Мозг + Зрение» на графическом движке Unity Engine</b>: компьютерный глаз считывает геометрию пространства в реальном времени, а нейросеть-трансформер опирается на <b>более 15 000 вручную созданных эталонных моделей</b> в различных сферах и тактических классах.</p>
+    <p>Система смотрит матч глазами компьютера — без счёта на табло, без баз данных и языковых моделей — и фиксирует перелом игры раньше, чем реагирует любая экспертная или live-линия.</p>
+    <h3>Открытый журнал вместо красивых обещаний</h3>
+    <p>Каждый сигнал фиксируется в момент появления. Каждый исход попадает в публичный архив — вместе с неудачами и ошибками.</p>
+    <p style="color:var(--cyan);font-weight:700">52 проверки бэктеста · 10 матчей · +0,37 дельта над линией</p>
+  </div>
+  <div class="panel">
+    <h3>Направление развития: B2C + B2B</h3>
+    <p>От спортивного терминала до промышленного ИИ. Мы развиваем платформу сразу в двух контурах:</p>
+    <p>🟢 <b>Футбольный терминал (B2C)</b> — работает сейчас. Специально для футбола в Lets Spot разработан уникальный показатель <b style="color:var(--cyan)">EMA-Сальдо</b> — пульс реального доминирования на поле и ранний триггер перелома игры.</p>
+    <p>🟡 <b>2027</b> — хоккей, падел, волейбол, бильярд.</p>
+    <p>🔵 <b>2028</b> — киберспорт, MMA; отдельный контур требует юридической проработки.</p>
+    <p>⚙️ <b>Промышленный контур (B2B)</b> — пространственный контроль процессов и событий на базе того же ядра «Мозг + Зрение».</p>
+  </div>
+
+  <div class="panel">
+    <h3>Вычислительная мощность: от пилота — к 100+ параллельным потокам</h3>
+    <p>В отличие от текстовых ботов и парсеров, Lets Spot вживую «смотрит» каждый кадр трансляции. С расширением вычислительных мощностей покрытие вырастет до 80% событий.</p>
+    <p>• Текущий контур (пилот): 1 GPU-сервер NVIDIA Tesla T4 / L4 ведёт 3–10 событий одновременно в реальном времени.</p>
+    <p>• Целевой масштаб (100+ матчей в лайве): высоконагруженный распределённый GPU-кластер — от 25–30 карт T4 при текущей архитектуре до 8–10 промышленных ускорителей NVIDIA A100 после слияния моделей в единый TensorRT-пайплайн.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Что даёт подписка прямо сейчас</h3>
+    <p><b>1. Мгновенные Push-сигналы EDGE.</b> Больше не нужно тратить вечера на просмотр матчей — бот разбудит тебя в секунду, когда EMA-Сальдо пробьёт порог и возникнет перевес над live-линией.</p>
+    <p><b>2. Чистая экономия времени.</b> Система на Unity Engine и 15 000+ эталонных моделях сама сканирует геометрию игры за тебя и присылает только проверенные фазовые сдвиги.</p>
+    <p><b>3. Честная прозрачность.</b> Каждый сигнал и исход попадают в открытый журнал — вместе с промахами.</p>
+    <h3>Окно раннего доступа закрывается по мере роста мощностей</h3>
+    <p>Масштабирование на 100+ параллельных трансляций потребует перехода на промышленный GPU-кластер и пересмотра сетки тарифов в сторону повышения. Заходя сейчас, ты закрепляешь стартовый тариф и статус раннего доступа навсегда.</p>
+    <button class="pay" style="margin-top:14px" onclick="go('sub', document.querySelectorAll('nav button')[4])">Выбрать тариф и закрепить статус →</button>
+  </div>
+</section>
+
+<!-- ============ ВИТРИНА ============ -->
+<section class="tab" id="tab-shop">
+  <h2 style="margin-top:18px">Витрина · открытый журнал</h2>
+  <p class="note" style="margin-bottom:12px">Свайпайте влево/вправо: выборка из открытого журнала — 10 матчей · 52 проверки · дельта +0,37 над линией. Каждый исход зафиксирован: и удачные, и промахи.</p>
+  <div class="swipe" id="cards"></div>
+  <div class="panel">
+    <p class="note">Шкала сверки: Brier — мера точности вероятностей, ниже — точнее. Полосы показывают, чья оценка матчей была ближе к реальности.</p>
+  </div>
+</section>
+
+<!-- ============ LIVE ============ -->
+<section class="tab" id="tab-live">
+  <h2 style="margin-top:18px">LIVE · радар телеметрии</h2>
+    <p class="note" style="margin-bottom:12px">График событий <b>EMA Saldo</b>, <b>Match Minute</b> и уверенность трекинга <b>Ball_conf</b>. Детализация импульсов комбинаций <b>Delta Saldo</b> доступна с тарифа «Сальдо».</p>
+
+  <div id="radar"></div>
+  <div class="panel calc" style="margin-top:18px">
+    <h2>LIVE-калькулятор перевеса</h2>
+    <p class="note">Сравни вероятность системы с котировкой live-линии. Перевес = (p × K − 1) × 100. Отрицательное значение — перевеса нет, это честный ответ.</p>
+    <div style="display:flex;gap:12px">
+      <div style="flex:1"><label>Вероятность системы, %</label><input id="inp" type="number" value="55" min="0" max="100"></div>
+      <div style="flex:1"><label>Котировка линии</label><input id="ink" type="number" value="2.0" step="0.05" min="1"></div>
+    </div>
+    <div class="edge" id="edge">+10%</div>
+    <div class="note">Показатель потенциальный: он верен, если оценка системы откалибрована по журналу.</div>
+  </div>
+</section>
+
+<!-- ============ РАСПИСАНИЕ ============ -->
+<section class="tab" id="tab-sched">
+  <h2 style="margin-top:18px">Расписание · декабрь–февраль</h2>
+  <p class="note" style="margin-bottom:12px">Лиги с открытыми эфирами — то, что система «смотрит» напрямую. Пары туров добавляются в день тура.</p>
+  <div id="sched"></div>
+</section>
+
+<!-- ============ ПОДПИСКА ============ -->
+<section class="tab" id="tab-sub">
+  <h2 style="margin-top:18px">Подписка</h2>
+    <div class="panel"><div class="nm">Наблюдатель · Бесплатный старт</div>
+    <div class="pr">0 ₽</div>
+    <ul>
+      <li>Открытый журнал и отчёты (включая промахи)</li>
+      <li>График событий с <b>EMA Saldo</b>, <b>Match Minute</b> и <b>Ball_conf</b> (с задержкой 15 минут)</li>
+      <li>Без <b>Delta Saldo</b> (веса комбинаций), push-сигналов EDGE и расчёта вероятностей 1X2</li>
+    </ul>
+    <button class="pay" onclick="payFree()">Начать бесплатно</button>
+  </div>
+  <div class="tarif"><div class="nm">Сальдо</div>
+    <div class="pr">350 ₽ <small>/мес</small></div>
+    <ul>
+      <li>Полная телеметрия без задержки: <b>Match Minute</b>, <b>EMA Saldo</b>, <b>Delta Saldo</b> и <b>Ball_conf</b></li>
+      <li>Детализация весов комбинаций (<b>Delta Saldo</b>) и фазовые сдвиги в реальном времени</li>
+      <li>Без вероятностей исходов 1X2 и сверки EDGE с линией</li>
+    </ul>
+    <button class="pay" onclick="payRub(350)">Оформить в рублях</button>
+    <button class="pay alt" onclick="payStars(210)">Оплатить <span class="stars-ico">★</span> Stars</button>
+    <div class="stars">≈ 210 звёзд · курс считает Telegram в момент оплаты</div>
+  </div>
+  <div class="tarif hot"><div class="nm">Ранний доступ <span style="color:var(--orange);font-size:10px;letter-spacing:1px">ЦЕНА ЗАКРЕПЛЕНА</span></div>
+    <div class="pr">990 ₽ <small>/мес — навсегда</small></div>
+    <ul>
+      <li>Всё из тарифа «Сальдо» в реальном времени</li>
+      <li>Мгновенные push-сигналы EDGE в @letsspotbot</li>
+      <li>Вероятности исходов 1X2 и сверка с live-линией</li>
+      <li>Приоритет в очереди вычислительных потоков GPU</li>
+    </ul>
+    <button class="pay" onclick="payRub(990)">Оформить в рублях</button>
+    <button class="pay alt" onclick="payStars(590)">Оплатить <span class="stars-ico">★</span> Stars</button>
+    <div class="stars">≈ 590 звёзд · курс считает Telegram в момент оплаты</div>
+    <div class="lock">Отмена в один клик · статус раннего доступа навсегда</div>
+  </div>
+  <div class="panel" style="margin-top:20px">
+    <h3>Пользовательское соглашение · ограничение ответственности</h3>
+    <div class="agr">
+      <p><b>Х.1.</b> Сервис LetsSPOT (далее — «Платформа») предоставляет Пользователю доступ к программному обеспечению для анализа видеопотока и статистической оценки игровых паттернов в режиме реального времени. Платформа не является организатором азартных игр, букмекерской конторой, тотализатором или финансовой биржей в значении применимого законодательства.</p>
+      <p><b>Х.2.</b> Все показатели, рассчитываемые нейросетевыми алгоритмами Платформы (включая, но не ограничиваясь: «Индекс силы», «Сальдо активности», «EMA Saldo», «Delta Saldo», «Anchor Model», «Dynamic Activity»), представляют собой исключительно математическую интерпретацию текущих пространственно-временных данных видеопотока относительно исторических эталонных моделей.</p>
+      <p><b>Х.3.</b> Данные Платформы не являются гарантией, обещанием или достоверным прогнозом итогового счёта или отдельных событий спортивного соревнования. Спортивные мероприятия характеризуются высокой степенью неопределённости; совпадение текущей игровой модели с эталонной фиксирует лишь статистическое сходство в конкретный момент времени и не предопределяет дальнейшее развитие матча.</p>
+      <p><b>Х.4.</b> Пользователь самостоятельно и на свой риск принимает любые решения на основе информации, полученной с помощью Платформы. Правообладатель и Лицензиар не несут ответственности за любые прямые или косвенные убытки, упущенную выгоду или расходы Пользователя, возникшие в результате использования данных Платформы при взаимодействии со сторонними организациями (включая букмекерские компании и медиасервисы).</p>
+      <p><b>Условия подписки.</b> Доступ предоставляется на 30 дней с момента оплаты. Продление — только по явному действию Пользователя: за 3 дня до окончания срока бот направляет уведомление с платёжной ссылкой; автоматических списаний нет. Отмена доступна в один клик в настройках бота; оплаченный период не переносится.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ОТЧЁТ ============ -->
+<section class="tab" id="tab-rep">
+  <h2 style="margin-top:18px">Отчёт · открытый журнал</h2>
+  <div class="kpi">
+    <div><b>52</b><span>ПРОВЕРКИ</span></div>
+    <div><b style="color:var(--green)">44</b><span>ПОДТВЕРЖДЕНО</span></div>
+    <div><b>84,6%</b><span>ТОЧНОСТЬ</span></div>
+  </div>
+  <div class="panel">
+    <table id="rep"></table>
+    <p class="note" style="margin-top:10px">Промахи публикуются наравне с подтверждениями — это принцип журнала.</p>
+  </div>
+</section>
+
+</div>
+
+<nav>
+  <button class="active" onclick="go('intro',this)">Вход</button>
+  <button onclick="go('shop',this)">Витрина</button>
+  <button onclick="go('live',this)">Live</button>
+  <button onclick="go('sched',this)">Расписание</button>
+  <button onclick="go('sub',this)">Подписка</button>
+  <button onclick="go('rep',this)">Отчёт</button>
+</nav>
+<script>
+function go(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ==== ВИТРИНА: 10 матчей из открытого журнала ==== */
+const MATCHES=[
+ {lg:"ФНЛ",tm:"Арсенал Т — Сочи",min:36,res:false,verd:"WIN Арсенал · не сбылось",p:{p1:.778,x:.144,p2:.078},bs:1.34,bl:.61},
+ {lg:"ФНЛ",tm:"Арсенал Т — КАМАЗ",min:46,res:true,verd:"WIN Арсенал Т",p:{p1:.900,x:.072,p2:.028},bs:.02,bl:.08},
+ {lg:"ФНЛ",tm:"Урал — Нижний Новгород",min:36,res:true,verd:"WIN НН",p:{p1:.016,x:.034,p2:.950},bs:.00,bl:.74},
+ {lg:"ФНЛ",tm:"Нефтехимик — Ленинградец",min:30,res:true,verd:"DRAW",p:{p1:.160,x:.610,p2:.230},bs:.23,bl:.79},
+ {lg:"ФНЛ",tm:"Урал — Велес",min:12,res:true,verd:"WIN Велес",p:{p1:.051,x:.120,p2:.829},bs:.05,bl:1.09},
+ {lg:"ФНЛ",tm:"Ротор — Челябинск",min:30,res:true,verd:"WIN Ротор",p:{p1:.824,x:.123,p2:.053},bs:.05,bl:.09},
+ {lg:"ФНЛ",tm:"СКА-Хабаровск — Волга Ул",min:75,res:true,verd:"WIN Волга Ул",p:{p1:.016,x:.033,p2:.951},bs:.00,bl:1.11},
+ {lg:"ФНЛ",tm:"Нефтехимик — Уфа",min:44,res:true,verd:"WIN Уфа",p:{p1:.110,x:.150,p2:.740},bs:.10,bl:.24},
+ {lg:"ФНЛ",tm:"Уфа — Спартак К",min:58,res:true,verd:"DRAW 1:1 (Сбылось)",p:{p1:.160,x:.616,p2:.224},bs:.15,bl:.42},
+ {lg:"ФНЛ",tm:"Текстильщик — Енисей",min:74,res:true,verd:"WIN Енисей (срез 0:1)",p:{p1:.135,x:.316,p2:.549},bs:.20,bl:.68}
+];
+
+function brierRow(name,v,cls){
+  const max=1.6,w=Math.min(v/max*100,100);
+  return `<div class="brow"><span>${name}</span><div class="bar"><i style="width:${w}%;background:${cls}"></i></div><b>${v.toFixed(2)}</b></div>`;
+}
+
+document.getElementById('cards').innerHTML=MATCHES.map(m=>{
+  const d=+((m.bl-m.bs).toFixed(2));
+  return `<div class="mcard">
+    <div class="lg">${m.lg}</div><div class="tm">${m.tm}</div>
+    <div class="min">мин ${m.min} · ${m.verd}</div>
+    <div class="probb">
+      <div class="p1">П1 ${(m.p.p1*100).toFixed(0)}%<div class="bar"><i style="width:${m.p.p1*100}%"></i></div></div>
+      <div class="px">Х ${(m.p.x*100).toFixed(0)}%<div class="bar"><i style="width:${m.p.x*100}%"></i></div></div>
+      <div class="p2">П2 ${(m.p.p2*100).toFixed(0)}%<div class="bar"><i style="width:${m.p.p2*100}%"></i></div></div>
+    </div>
+    <div class="verd ${m.res?'w':'l'}">${m.res?'подтверждено':'промах'}</div>
+    <div class="brier">СВЕРКА С ЛИНИЕЙ · Brier, ниже — точнее
+      ${brierRow('Система',m.bs,'#2ecc71')}
+      ${brierRow('Линия рынка',m.bl,'#ff5a5a')}
+      <div class="verd ${d>0?'w':'l'}" style="margin-top:6px">${d>0?'Перевес системы +'+d.toFixed(2):'Линия точнее на '+Math.abs(d).toFixed(2)}</div>
+    </div>
+  </div>`;
+}).join('');
+
+/* ==== LIVE РАДАР ТЕЛЕМЕТРИИ (Match Minute, EMA Saldo, Delta Saldo, Ball_conf) ==== */
+const LIVE_DEMO=[
+ {tm:"Брисбен Роар — Перт Глори",lg:"А-Лига",min:64.2,ema:18.4,delta:2.35,bconf:0.86,dir:1,ph:"давление хозяев"},
+ {tm:"Сисакет — Сукхотхай",lg:"Тайская лига",min:38.5,ema:-12.8,delta:-3.10,bconf:0.81,dir:-1,ph:"перелом к гостям"},
+ {tm:"Окленд — Аделаида",lg:"А-Лига",min:12.0,ema:1.4,delta:0.45,bconf:0.89,dir:0,ph:"равная игра"}
+];
+
+let USER_TIER = "free"; // "free" | "saldo" | "early"
+
+function renderRadar(list){
+  const canSeeDelta = (USER_TIER === "saldo" || USER_TIER === "early");
+  document.getElementById('radar').innerHTML=list.map(m=>{
+    const cls=m.ema>5?'pos':m.ema<-5?'neg':'mid';
+    const pts=Array.from({length:40},(_,i)=>((Math.sin(i/3)*12+(i%7===0?14:0))*(m.dir||1))+20).map((y,i)=>`${i*10},${40-Math.max(2,Math.min(38,y))}`).join(' ');
+    const col=m.dir>0?'#2ecc71':m.dir<0?'#ff5a5a':'#aab6c8';
+    const deltaHtml = canSeeDelta
+      ? `<b style="color:${m.delta>=0?'#2ecc71':'#ff5a5a'}">${m.delta>=0?'+':''}${Number(m.delta).toFixed(2)}</b>`
+      : `<b style="color:var(--orange);font-size:11px;cursor:pointer" onclick="go('sub', document.querySelectorAll('nav button')[4])">🔒 350 ₽</b>`;
+    return `<div class="livecard">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <div class="bigteam">${m.tm}</div><div class="livetime">${m.lg} · ${Number(m.min).toFixed(1)}'</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;margin-top:8px">
+        <div class="saldo ${cls}">${m.ema>0?'+':''}${Number(m.ema).toFixed(1)}</div>
+        <span class="phase">${m.ph}</span>
+      </div>
+      <div class="pulse"><svg viewBox="0 0 400 40" preserveAspectRatio="none">
+        <polyline class="line" points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="6 3"/>
+      </svg></div>
+      <div class="telem">
+        <div><span>Match Minute</span><b>${Number(m.min).toFixed(1)} мин</b></div>
+        <div><span>Delta Saldo</span>${deltaHtml}</div>
+        <div><span>Ball_conf</span><b style="color:var(--cyan)">${Math.round(Number(m.bconf)*100)}%</b></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+renderRadar(LIVE_DEMO);
+
+/* ==== КАЛЬКУЛЯТОР ==== */
+function calc(){
+  const p=(+document.getElementById('inp').value)/100, k=+document.getElementById('ink').value;
+  const e=(p*k-1)*100, el=document.getElementById('edge');
+  el.textContent=(e>=0?'+':'')+e.toFixed(0)+'%';
+  el.className='edge '+(e>=0?'pos':'neg');
+}
+document.getElementById('inp').oninput=calc;
+document.getElementById('ink').oninput=calc;calc();
+
+/* ==== РАСПИСАНИЕ ==== */
+const SCHED=[
+ {lig:"А-Лига Австралии (эфиры открыты)",rows:[
+  ["27.12","Аделаида — Мельбурн Сити"],["03.01","Веллингтон — Сидней"],["10.01","Брисбен — Сентрал Кост"],
+  ["17.01","Перт — Аукленд"],["24.01","Мельбурн Виктори — Ньюкасл"],["31.01","Аделаида — Перт"],
+  ["07.02","Сидней — Брисбен"],["14.02","Аукленд — Веллингтон"],["21.02","Сентрал Кост — Мельбурн Сити"],["28.02","Ньюкасл — Аделаида"]]},
+ {lig:"Тайская лига 1 (эфиры открыты)",rows:[
+  ["04.01","туры выходного дня"],["11.01","туры выходного дня"],["18.01","туры выходного дня"],
+  ["25.01","туры выходного дня"],["01.02","туры выходного дня"],["08.02","туры выходного дня"],
+  ["15.02","туры выходного дня"],["22.02","туры выходного дня"]]},
+ {lig:"Лига чемпионов АФК · Элита (эфиры открыты)",rows:[["08.02","плей-офф · 1-й матч"],["09.02","плей-офф · 2-й матч"]]},
+ {lig:"Лига АФК Два · 1/8 финала (эфиры открыты)",rows:[["09.02","1-е матчи"],["11.02","1-е матчи"],["16.02","ответные"],["18.02","ответные"]]},
+ {lig:"Товарищеские матчи российских клубов (клубные эфиры)",rows:[
+  ["08.01","старт зимних сборов"],["22.01","ЦСКА — Акрон (эфир клубный)"],["24.01","Локомотив — Ростов (эфир клубный)"],
+  ["07.02","Зимний кубок РПЛ: Краснодар — ЦСКА"],["10.02","Зимний кубок РПЛ: Краснодар — Динамо"],["пары сборов","объявляются за 1–3 дня, эфиры на клубных каналах"]]}
+];
+document.getElementById('sched').innerHTML=SCHED.map(g=>
+ `<div class="lig">${g.lig}</div><div class="panel sched">`+
+ g.rows.map(r=>`<div class="row"><span class="d">${r[0]}</span><span class="lgg"></span><span>${r[1]}</span></div>`).join('')+`</div>`
+).join('');
+
+/* ==== ОТЧЁТ ==== */
+const REP=[
+ ["Арсенал Т — Сочи","36'","WIN Арсенал",0],
+ ["Арсенал Т — КАМАЗ","46'","WIN Арсенал Т",1],
+ ["Урал — Нижний Новгород","36'","WIN НН",1],
+ ["Нефтехимик — Ленинградец","30'","DRAW",1],
+ ["Урал — Велес","12'","WIN Велес",1],
+ ["Ротор — Челябинск","30'","WIN Ротор",1],
+ ["СКА-Хабаровск — Волга Ул","75'","WIN Волга Ул",1],
+ ["Нефтехимик — Уфа","44'","WIN Уфа",1],
+ ["Уфа — Спартак К","58'","DRAW 1:1",1],
+ ["Текстильщик — Енисей","74'","WIN Енисей (срез)",1]
+];
+document.getElementById('rep').innerHTML='<tr><th>Матч</th><th>Мин</th><th>Сигнал</th><th>Итог</th></tr>'+
+ REP.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[3]?'ok':'miss'}">${r[3]?'сбылось':'промах'}</td></tr>`).join('');
+
+/* ==== TELEGRAM WEBAPP & BACKEND BRIDGE ==== */
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u) {
+    const name = u.username ? '@' + u.username : u.first_name;
+    document.getElementById('tg-user-badge').textContent = `★ ${name} · СТАТУС РАННЕГО ДОСТУПА АКТИВЕН`;
+  }
+}
+
+const API_BASE = ""; // Сюда впишем адрес нашего FastAPI-шлюза на сервере 195.208.93.161
+async function syncLiveFromServer() {
+  if (!API_BASE) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/live_state`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.matches && data.matches.length) {
+      document.getElementById('gpu-status').textContent = `● GPU T4 · ПОТОКОВ: ${data.matches.length}`;
+      renderRadar(data.matches);
+    }
+  } catch (e) {}
+}
+setInterval(syncLiveFromServer, 3000);
+
+/* ==== ОПЛАТА ЧЕРЕЗ TELEGRAM BOT ==== */
+function sendActionToBot(payload) {
+  if (tg) {
+    tg.sendData(JSON.stringify(payload));
+  } else {
+    alert('Откройте терминал внутри Telegram (@letsspotbot), чтобы активировать тариф:\n' + JSON.stringify(payload));
+  }
+}
+function payFree(){
+  sendActionToBot({action: "subscribe", plan: "observer", price: 0, currency: "RUB"});
+}
+function payRub(sum){
+  sendActionToBot({action: "subscribe", plan: sum === 990 ? "early_access" : "saldo", price: sum, currency: "RUB"});
+}
+function payStars(stars){
+  sendActionToBot({action: "subscribe", plan: stars === 590 ? "early_access" : "saldo", price: stars, currency: "XTR"});
+}
+</script>
+</body>
+</html>
