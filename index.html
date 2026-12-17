@@ -494,22 +494,23 @@ async function syncLiveFromServer() {
 }
 setInterval(syncLiveFromServer, 3000);
 
-/* ==== ОПЛАТА ЧЕРЕЗ TELEGRAM BOT ==== */
-function sendActionToBot(payload) {
-  if (tg) {
-    tg.sendData(JSON.stringify(payload));
+/* ==== ОПЛАТА ЧЕРЕЗ TELEGRAM BOT (DEEP LINK) ==== */
+function openBotPlan(param) {
+  const url = `https://t.me{param}`;
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink(url);
   } else {
-    alert('Откройте терминал внутри Telegram (@letsspotbot), чтобы активировать тариф:\n' + JSON.stringify(payload));
+    window.open(url, '_blank');
   }
 }
-function payFree(){
-  sendActionToBot({action: "subscribe", plan: "observer", price: 0, currency: "RUB"});
+function payFree() {
+  openBotPlan('observer');
 }
-function payRub(sum){
-  sendActionToBot({action: "subscribe", plan: sum === 990 ? "early_access" : "saldo", price: sum, currency: "RUB"});
+function payRub(sum) {
+  openBotPlan(sum === 990 ? 'buy_early' : 'buy_saldo');
 }
-function payStars(stars){
-  sendActionToBot({action: "subscribe", plan: stars === 590 ? "early_access" : "saldo", price: stars, currency: "XTR"});
+function payStars(stars) {
+  openBotPlan(stars === 590 ? 'stars_early' : 'stars_saldo');
 }
 </script>
 </body>
