@@ -496,22 +496,24 @@ setInterval(syncLiveFromServer, 3000);
 
 /* ==== ОПЛАТА ЧЕРЕЗ TELEGRAM BOT (DEEP LINK) ==== */
 function openBotPlan(param) {
-  const url = `https://t.me{param}`;
-  if (tg && tg.openTelegramLink) {
-    tg.openTelegramLink(url);
+  const botUrl = "https://t.me" + "/letsspotbot?start=" + param;
+  if (window.Telegram && window.Telegram.WebApp) {
+    window.Telegram.WebApp.openTelegramLink(botUrl);
+    setTimeout(function() { window.Telegram.WebApp.close(); }, 300);
   } else {
-    window.open(url, '_blank');
+    window.location.href = botUrl;
   }
 }
 function payFree() {
-  openBotPlan('observer');
+  openBotPlan("observer");
 }
 function payRub(sum) {
-  openBotPlan(sum === 990 ? 'buy_early' : 'buy_saldo');
+  openBotPlan(sum === 990 ? "buy_early" : "buy_saldo");
 }
 function payStars(stars) {
-  openBotPlan(stars === 590 ? 'stars_early' : 'stars_saldo');
+  openBotPlan(stars === 590 ? "stars_early" : "stars_saldo");
 }
+
 </script>
 </body>
 </html>
