@@ -617,4 +617,71 @@ function renderSched(){
   }).join('');
 }
 renderSched();
+/* ==== ОТЧЁТ ==== */
+const REP=[
+ ["Арсенал Т — Сочи","36'","WIN Арсенал",0],
+ ["Арсенал Т — КАМАЗ","46'","WIN Арсенал Т",1],
+ ["Урал — Нижний Новгород","36'","WIN НН",1],
+ ["Нефтехимик — Ленинградец","30'","DRAW",1],
+ ["Урал — Велес","12'","WIN Велес",1],
+ ["Ротор — Челябинск","30'","WIN Ротор",1],
+ ["СКА-Хабаровск — Волга Ул","75'","WIN Волга Ул",1],
+ ["Нефтехимик — Уфа","44'","WIN Уфа",1],
+ ["Уфа — Спартак К","58'","DRAW 1:1",1],
+ ["Текстильщик — Енисей","74'","WIN Енисей (срез)",1]
+];
+document.getElementById('rep').innerHTML='<tr><th>Матч</th><th>Мин</th><th>Сигнал</th><th>Итог</th></tr>'+
+ REP.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[3]?'ok':'miss'}">${r[3]?'сбылось':'промах'}</td></tr>`).join('');
+
+/* ==== TELEGRAM WEBAPP & BACKEND BRIDGE ==== */
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+updateUserBadge();
+
+const API_BASE = "";
+
+async function syncLiveFromServer() {
+  if (!API_BASE) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/live_state?uid=${USER_UID}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.tier && data.tier !== USER_TIER) {
+      USER_TIER = data.tier;
+      updateUserBadge();
+    }
+    if (data.matches && data.matches.length) {
+      document.getElementById('gpu-status').textContent = `● GPU T4 · ПОТОКОВ: ${data.matches.length}`;
+      renderRadar(data.matches);
+    }
+  } catch (e) {}
+}
+setInterval(syncLiveFromServer, 3000);
+
+/* ==== ОПЛАТА ЧЕРЕЗ TELEGRAM BOT (DEEP LINK) ==== */
+function openBotPlan(param) {
+  const url = ["https:/", "t.me", "letsspotbot?start=" + param].join("/");
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink(url);
+  } else {
+    window.open(url, '_blank');
+  }
+}
+
+function payFree() {
+  openBotPlan('observer');
+}
+function payRub(sum) {
+  openBotPlan(sum === 990 ? 'buy_early' : 'buy_saldo');
+}
+function payStars(stars) {
+  openBotPlan(stars === 590 ? 'stars_early' : 'stars_saldo');
+}
+</script>
+</body>
+</html>
+
 
