@@ -506,7 +506,7 @@ function calc(){
 document.getElementById('inp').oninput=calc;
 document.getElementById('ink').oninput=calc;calc();
 
-/* ==== РАСПИСАНИЕ ==== */
+/* ==== РАСПИСАНИЕ (ЕДИНЫЙ СОРТИРУЕМЫЙ РЕНДЕРЕР) ==== */
 const SCHED=[
  {lig:"А-Лига Австралии (YouTube A-Leagues · МСК)",rows:[
   ["26.12","11:40 Вестерн Сидней — Ньюкасл Джетс"],
@@ -521,14 +521,15 @@ const SCHED=[
   ["08.01","11:40 Сентрал Кост — Вестерн Сидней · 13:45 Перт — Макартур"],
   ["09.01","09:00 Ньюкасл — Окленд · 10:00 Брисбен — Виктори · 11:40 Аделаида — Сидней"],
   ["10.01","09:00 Мельбурн Сити — Веллингтон Феникс"],
-  ["14–15.01","14.01 11:40 Макартур — Веллингтон · 15.01 11:40 Виктори — Окленд"],
+  ["14.01","11:40 Макартур — Веллингтон Феникс"],
+  ["15.01","11:40 Мельбурн Виктори — Окленд"],
   ["16.01–28.02","туры 14–19: по 6 матчей каждые пт–вс (07:00–13:45 МСК, пары в день тура)"]
  ]},
  {lig:"Суперлига Малайзии (YouTube MFL · матчи JDT и туры, МСК)",rows:[
   ["23.12","15:15 Джохор Дарул Такзим — Селангор (топ-матч тура)"],
   ["30.12","15:15 Кучинг Сити — Пинанг · 16:00 Мелака — Джохор Дарул Такзим"],
-  ["02–04.01","12-й тур: 02.01 Селангор — Келантан (16:00) · 03.01 ДПММ — Пинанг (15:15)"],
-  ["08–10.01","13-й тур: 09.01 16:00 Келантан — Джохор Дарул Такзим · 10.01 16:00 Стар Сити — Селангор"],
+  ["02.01–04.01","12-й тур: 02.01 Селангор — Келантан (16:00) · 03.01 ДПММ — Пинанг (15:15)"],
+  ["08.01–10.01","13-й тур: 09.01 16:00 Келантан — Джохор Дарул Такзим · 10.01 16:00 Стар Сити — Селангор"],
   ["16.01","16:00 Финал Кубка ФА: Джохор Дарул Такзим — Кучинг Сити"],
   ["19.01","16:00 Мелака — Джохор Дарул Такзим"],
   ["26.01","15:15 Кучинг Сити — Джохор Дарул Такзим"],
@@ -545,19 +546,22 @@ const SCHED=[
   ["26.12","14:00 Бангкок Юн — Бурирам · 15:00 Утхай Тхани — Тай Порт"],
   ["27.12","14:00 Сукхотхай — Чонбури · 15:00 Лампхун — БГ Патхум"],
   ["30.12","14:00 Бурирам — БГ Патхум · 14:00 Чианграй — Тай Порт"],
+  ["03.01","15:00 БГ Патхум — Ратчабури (перенесённый матч 10-го тура)"],
+  ["10.01","14:00 Сисакет — Тай Порт (перенесённый матч 9-го тура)"],
   ["31.01","14:00 Бангкок Юн — Ратчабури · 14:30 Лампхун — Тай Порт · 15:00 Чианграй — Бурирам"],
   ["06.02","14:00 Аюттхая — Сисакет · 14:30 Расисалай — БГ Патхум · 15:00 Сукхотхай — Прачуап"],
   ["07.02","14:00 Паттани — Утхай Тхани · 15:00 Районг — Чонбури"],
-  ["13–28.02","туры 18–20: каждые сб–вс в окне 14:00–15:30 МСК"]
+  ["13.02–28.02","туры 18–20: каждые сб–вс в окне 14:00–15:30 МСК"]
  ]},
  {lig:"Японская J1 League (YouTube J.LEAGUE International · рестарт, МСК)",rows:[
   ["13.02","21-й тур: 07:00 Киото — Маринос · 07:45 Сересо — Гамба · 09:00 Виссел Кобе — Кавасаки"],
   ["14.02","21-й тур: 08:00 Токио Верди — Урава Ред Даймондс"],
-  ["20–21.02","22-й тур: 20.02 08:00 Сересо — Виссел Кобе · 08:25 Урава — Касима · 21.02 08:00 Маринос — Матида"],
+  ["20.02","22-й тур: 08:00 Сересо — Виссел Кобе · 08:25 Урава — Касима Антлерс"],
+  ["21.02","22-й тур: 08:00 Иокогама Ф. Маринос — Матида Зельвия"],
   ["24.02","25-й тур (мидуик): 13:00 Виссел Кобе — Гамба · 13:00 Матида — Касима Антлерс"],
   ["27.02","23-й тур: 07:55 Кавасаки — Матида · 09:00 Маринос — Сересо · 09:05 Нагоя — Урава"]
  ]},
- {lig:"Египетская Премьер-лига (ON Time Sports / Kora Plus · МСК)",rows:[
+ {lig:"Египет (YouTube ON Sport / Kora Plus · открытые эфиры, МСК)",rows:[
   ["27.12","18:00 Газль — Эль-Гуна · 21:00 Замалек — Пирамидс · 21:00 Аль-Масри — Модерн"],
   ["28.12","18:00 Смуха — ЗЕД · 21:00 Аль-Иттихад — Аль-Ахли"],
   ["29.12","18:00 Петроджет — Аль-Кана · 21:00 Ceramica Cleopatra — Тала Аль Гаиш"],
@@ -565,7 +569,7 @@ const SCHED=[
   ["05.01","18:00 Эль-Гуна — Аль-Ахли · 21:00 Петроджет — ЕНППИ · 21:00 Газль — ЗЕД"],
   ["06.01","21:00 Нац. банк — Аль-Иттихад · 21:00 Аль-Масри — Ceramica Cleopatra"],
   ["26.01","18:00 Модерн — Abou Qir · 21:00 Аль-Иттихад — Смуха · 21:00 Вади Дегла — Газль"],
-  ["01–28.02","туры 16–19: по 10 матчей в туре в слотах 18:00 и 21:00 МСК"]
+  ["01.02–28.02","туры 16–19: матчи Премьер-лиги и Про-лиги в слотах 18:00 и 21:00 МСК"]
  ]},
  {lig:"WINLINE Зимний кубок РПЛ и ЛЧ АФК Элита (МСК)",rows:[
   ["31.01","Зимний кубок РПЛ: 15:45 ЦСКА — Динамо · 20:00 Краснодар — Локомотив"],
@@ -573,116 +577,44 @@ const SCHED=[
   ["07.02","Зимний кубок РПЛ: 14:30 Динамо — Спартак · 20:00 Локомотив — Зенит"],
   ["08.02","ЛЧ АФК Элита: 16:45 Пахтакор — Эстегляль · 21:15 Аль-Наср · 21:15 Аль-Иттихад"],
   ["09.02","ЛЧ АФК: 13:00 Шанхай Порт — Тай Порт · 13:45 Ньюкасл Джетс — Джохор ДТ · 19:00 Аль-Хиляль"],
-  ["09–10.02","Зимний кубок РПЛ: 09.02 матчи за 5-е и 3-е места · 10.02 19:00 Финал"],
-  ["15–16.02","ЛЧ АФК (8-й тур): 15.02 21:15 Аль-Хиляль — Пахтакор · 16.02 13:00 Бурирам — Виссел Кобе"]
+  ["09.02–10.02","Зимний кубок РПЛ: 09.02 матчи за 5-е и 3-е места · 10.02 19:00 Финал"],
+  ["15.02–16.02","ЛЧ АФК (8-й тур): 15.02 21:15 Аль-Хиляль — Пахтакор · 16.02 13:00 Бурирам — Виссел Кобе"]
  ]}
 ];
 
-document.getElementById('sched').innerHTML=SCHED.map(g=>
- `<div class="lig">${g.lig}</div><div class="panel sched">`+
- g.rows.map(r=>`<div class="row"><span class="d">${r[0]}</span><span class="lgg"></span><span>${r[1]}</span></div>`).join('')+`</div>`
-).join('');
-
-/* ==== ОТЧЁТ ==== */
-const REP=[
- ["Арсенал Т — Сочи","36'","WIN Арсенал",0],
- ["Арсенал Т — КАМАЗ","46'","WIN Арсенал Т",1],
- ["Урал — Нижний Новгород","36'","WIN НН",1],
- ["Нефтехимик — Ленинградец","30'","DRAW",1],
- ["Урал — Велес","12'","WIN Велес",1],
- ["Ротор — Челябинск","30'","WIN Ротор",1],
- ["СКА-Хабаровск — Волга Ул","75'","WIN Волга Ул",1],
- ["Нефтехимик — Уфа","44'","WIN Уфа",1],
- ["Уфа — Спартак К","58'","DRAW 1:1",1],
- ["Текстильщик — Енисей","74'","WIN Енисей (срез)",1]
-];
-document.getElementById('rep').innerHTML='<tr><th>Матч</th><th>Мин</th><th>Сигнал</th><th>Итог</th></tr>'+
- REP.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[3]?'ok':'miss'}">${r[3]?'сбылось':'промах'}</td></tr>`).join('');
-
-/* ==== TELEGRAM WEBAPP & BACKEND BRIDGE ==== */
-const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-if (tg) {
-  tg.ready();
-  tg.expand();
-}
-updateUserBadge();
-
-// Впишите сюда HTTPS-ссылку туннеля cloudflared (например: "https://trycloudflare.com")
-const API_BASE = "";
-
-async function syncLiveFromServer() {
-  if (!API_BASE) return;
-  try {
-    const res = await fetch(`${API_BASE}/api/live_state?uid=${USER_UID}`);
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data.tier && data.tier !== USER_TIER) {
-      USER_TIER = data.tier;
-      updateUserBadge();
-    }
-    if (data.matches && data.matches.length) {
-      document.getElementById('gpu-status').textContent = `● GPU T4 · ПОТОКОВ: ${data.matches.length}`;
-      renderRadar(data.matches);
-    }
-  } catch (e) {}
-}
-setInterval(syncLiveFromServer, 3000);
-
-/* ==== ОПЛАТА ЧЕРЕЗ TELEGRAM BOT (DEEP LINK) ==== */
-function openBotPlan(param) {
-  const url = ["https:/", "t.me", "letsspotbot?start=" + param].join("/");
-  if (tg && tg.openTelegramLink) {
-    tg.openTelegramLink(url);
-  } else {
-    window.open(url, '_blank');
-  }
-}
-
-function payFree() {
-  openBotPlan('observer');
-}
-function payRub(sum) {
-  openBotPlan(sum === 990 ? 'buy_early' : 'buy_saldo');
-}
-function payStars(stars) {
-  openBotPlan(stars === 590 ? 'stars_early' : 'stars_saldo');
-}
-</script>
-</body>
-</html>
-<script>
-function schedDate(s){
-  const m = s.match(/(\d{2})\.(\d{2})/);
-  if(!m) return null;
-  const d = +m[1], mo = +m[2];
-  // 12-й месяц — 2026 год, 01–02 — 2027-й
-  return new Date(mo === 12 ? 2026 : 2027, mo - 1, d);
+function parseSchedDates(s){
+  const matches = [...s.matchAll(/(\d{2})\.(\d{2})/g)];
+  if(!matches.length) return { start: null, end: null };
+  const toDate = m => {
+    const d = +m[1], mo = +m[2];
+    return new Date(mo === 12 ? 2026 : 2027, mo - 1, d);
+  };
+  const start = toDate(matches[0]);
+  const end = matches.length > 1 ? toDate(matches[matches.length - 1]) : start;
+  return { start, end };
 }
 
 function renderSched(){
-  const box = document.getElementById('tab-sched');
   const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  let html = '<div class="badge">SCHEDULE</div><h2>ЭФИРНАЯ СЕТКА</h2>';
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  document.getElementById('sched').innerHTML = SCHED.map(g => {
+    const sorted = g.rows
+      .map(r => ({ raw: r, ...parseSchedDates(r[0]) }))
+      .sort((a,b) => (a.start ? a.start.getTime() : Infinity) - (b.start ? b.start.getTime() : Infinity));
 
-  SCHED.forEach(league => {
-    const rows = league.rows
-      .map(r => ({ raw: r, date: schedDate(r[0]) }))
-      .sort((a,b) => (a.date?.getTime() ?? Infinity) - (b.date?.getTime() ?? Infinity));
+    const rowsHtml = sorted.map(r => {
+      const sMs = r.start ? r.start.getTime() : null;
+      const eMs = r.end ? r.end.getTime() : sMs;
+      const isToday = sMs !== null && today >= sMs && today <= eMs;
+      const isSoon = sMs !== null && sMs > today && (sMs - today) <= 7 * 864e5;
+      const tag = isToday
+        ? '<span style="color:var(--green);font-size:10px;display:block">СЕГОДНЯ</span>'
+        : (isSoon ? '<span style="color:var(--orange);font-size:10px;display:block">скоро</span>' : '');
+      return `<div class="row"><span class="d" style="width:78px">${r.raw[0]}${tag}</span><span>${r.raw[1]}</span></div>`;
+    }).join('');
 
-    html += `<div class="league-block"><h3>${league.lig}</h3><ul class="sched-list">`;
-    rows.forEach(r => {
-      const isBlock = !r.date;
-      const isToday = r.date && r.date.getTime() === today.getTime();
-      const isNext = r.date && r.date > today && r.date - today < 7 * 864e5;
-      const cls = isToday ? 'today' : (isNext ? 'next' : '');
-      const tag = isToday ? ' · СЕГОДНЯ' : (isNext ? ' · скоро' : '');
-      html += `<li class="${cls}"><b>${r.raw[0]}${tag}</b> — ${r.raw[1]}</li>`;
-    });
-    html += '</ul></div>';
-  });
-
-  box.innerHTML = html;
+    return `<div class="lig">${g.lig}</div><div class="panel sched">${rowsHtml}</div>`;
+  }).join('');
 }
 renderSched();
-</script>
+
