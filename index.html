@@ -381,14 +381,88 @@ document.getElementById('cards').innerHTML=MATCHES.map(m=>{
   </div>`;
 }).join('');
 
-/* ==== LIVE РАДАР ТЕЛЕМЕТРИИ (Match Minute, EMA Saldo, Delta Saldo, Ball_conf) ==== */
+/* ==== LIVE РАДАР ТЕЛЕМЕТРИИ + 1X2 + ДОП. РЫНКИ ==== */
 const LIVE_DEMO=[
- {tm:"Брисбен Роар — Перт Глори",lg:"А-Лига",min:64.2,ema:18.4,delta:2.35,bconf:0.86,dir:1,ph:"давление хозяев"},
- {tm:"Сисакет — Сукхотхай",lg:"Тайская лига",min:38.5,ema:-12.8,delta:-3.10,bconf:0.81,dir:-1,ph:"перелом к гостям"},
- {tm:"Окленд — Аделаида",lg:"А-Лига",min:12.0,ema:1.4,delta:0.45,bconf:0.89,dir:0,ph:"равная игра"}
+ {tm:"Брисбен Роар — Перт Глори",lg:"А-Лига",score:"0:0",min:64.2,ema:18.4,delta:2.35,bconf:0.86,dir:1,ph:"давление гостей"},
+ {tm:"Сисакет — Сукхотхай",lg:"Тайская лига",score:"0:0",min:38.5,ema:-12.8,delta:-3.10,bconf:0.81,dir:-1,ph:"перелом к хозяевам"},
+ {tm:"Окленд — Аделаида",lg:"А-Лига",score:"0:0",min:12.0,ema:1.4,delta:0.45,bconf:0.89,dir:0,ph:"равная игра"}
 ];
 
-let USER_TIER = "free"; // "free" | "saldo" | "early"
+const urlParams = new URLSearchParams(window.location.search);
+let USER_TIER = urlParams.get('tier') || "free";
+const USER_UID = urlParams.get('uid') || "0";
+
+function updateUserBadge() {
+  const badgeEl = document.getElementById('tg-user-badge');
+  if (!badgeEl) return;
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  const u = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+  const name = u ? (u.username ? '@' + u.username : u.first_name) + ' · ' : '';
+  const tierBadge = USER_TIER === 'early'
+    ? 'СТАТУС РАННЕГО ДОСТУПА АКТИВЕН'
+    : USER_TIER === 'saldo'
+      ? 'ТАРИФ «САЛЬДО» АКТИВЕН'
+      : 'РЕЖИМ НАБЛЮДАТЕЛЯ (ЗАДЕРЖКА 15 МИН)';
+  badgeEl.textContent = `★ ${name}${tierBadge}`;
+}
+
+function renderEarlyMarkets(m) {
+  if (USER_TIER !== "early") {
+    return `<div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:#0d131d;border:1px dashed #243044;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)">
+      <span>1X2 · Линия БК · ОЗ · ТБ/ТМ 2.5</span>
+      <b style="color:var(--cyan);cursor:pointer" onclick="go('sub', document.querySelectorAll('nav button')[4])">🔒 Ранний доступ</b>
+    </div>`;
+  }
+  if (!m.probs_1x2) return "";
+
+  const p = m.probs_1x2;
+  const o = m.odds_1x2 || {};
+  const bk = m.bk_odds;
+  const ex = m.extra_markets;
+  const exo = m.extra_odds || {};
+
+  const edgeBadge = (m.edge_max !== null && m.edge_max !== undefined && m.edge_max > 0)
+    ? `<span style="background:rgba(46,204,113,.15);color:#2ecc71;border:1px solid rgba(46,204,113,.35);padding:2px 8px;border-radius:8px;font-size:10.5px;font-weight:800">EDGE +${Number(m.edge_max).toFixed(0)}%</span>`
+    : `<span style="color:var(--muted);font-size:10.5px">Fair 1X2</span>`;
+
+  const bkLineHtml = bk
+    ? `<div style="display:flex;justify-content:space-between;font-size:11px;color:#aab6c8;background:#0a0f17;padding:6px 8px;border-radius:8px;margin-top:6px">
+        <span>Линия БК (Фонбет):</span>
+        <b>П1 ${Number(bk.k1).toFixed(2)} · Х ${Number(bk.kx).toFixed(2)} · П2 ${Number(bk.k2).toFixed(2)}</b>
+      </div>`
+    : "";
+
+  const extraHtml = ex
+    ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;font-size:10.5px">
+        <div style="background:#0d131d;border:1px solid #1a2433;border-radius:8px;padding:6px;text-align:center">
+          <span style="color:var(--muted);display:block">Двойной шанс</span>
+          <b style="color:var(--text)">1X ${(ex.dc_1x*100).toFixed(0)}% · X2 ${(ex.dc_x2*100).toFixed(0)}%</b>
+        </div>
+        <div style="background:#0d131d;border:1px solid #1a2433;border-radius:8px;padding:6px;text-align:center">
+          <span style="color:var(--muted);display:block">Обе забьют</span>
+          <b style="color:${ex.btts_yes>=0.55?'#2ecc71':'var(--text)'}">Да ${(ex.btts_yes*100).toFixed(0)}% (${exo.btts_yes||'—'})</b>
+        </div>
+        <div style="background:#0d131d;border:1px solid #1a2433;border-radius:8px;padding:6px;text-align:center">
+          <span style="color:var(--muted);display:block">Тотал 2.5</span>
+          <b style="color:${ex.under_25>=0.55?'var(--cyan)':'#ff8c1a'}">${ex.under_25>=0.5?'ТМ '+(ex.under_25*100).toFixed(0)+'%':'ТБ '+(ex.over_25*100).toFixed(0)+'%'}</b>
+        </div>
+      </div>`
+    : "";
+
+  return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px">
+      <span style="color:var(--cyan);font-weight:700">ВЕРОЯТНОСТИ И FAIR-КЭФЫ</span>
+      ${edgeBadge}
+    </div>
+    <div class="probb" style="margin:4px 0">
+      <div class="p1">П1 ${(p.p1*100).toFixed(0)}% (${o.odd_1||'—'})<div class="bar"><i style="width:${p.p1*100}%"></i></div></div>
+      <div class="px">Х ${(p.px*100).toFixed(0)}% (${o.odd_x||'—'})<div class="bar"><i style="width:${p.px*100}%"></i></div></div>
+      <div class="p2">П2 ${(p.p2*100).toFixed(0)}% (${o.odd_2||'—'})<div class="bar"><i style="width:${p.p2*100}%"></i></div></div>
+    </div>
+    ${bkLineHtml}
+    ${extraHtml}
+  </div>`;
+}
 
 function renderRadar(list){
   const canSeeDelta = (USER_TIER === "saldo" || USER_TIER === "early");
@@ -396,12 +470,13 @@ function renderRadar(list){
     const cls=m.ema>5?'pos':m.ema<-5?'neg':'mid';
     const pts=Array.from({length:40},(_,i)=>((Math.sin(i/3)*12+(i%7===0?14:0))*(m.dir||1))+20).map((y,i)=>`${i*10},${40-Math.max(2,Math.min(38,y))}`).join(' ');
     const col=m.dir>0?'#2ecc71':m.dir<0?'#ff5a5a':'#aab6c8';
+    const scoreTag = m.score ? ` · ${m.score}` : '';
     const deltaHtml = canSeeDelta
       ? `<b style="color:${m.delta>=0?'#2ecc71':'#ff5a5a'}">${m.delta>=0?'+':''}${Number(m.delta).toFixed(2)}</b>`
       : `<b style="color:var(--orange);font-size:11px;cursor:pointer" onclick="go('sub', document.querySelectorAll('nav button')[4])">🔒 350 ₽</b>`;
     return `<div class="livecard">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <div class="bigteam">${m.tm}</div><div class="livetime">${m.lg} · ${Number(m.min).toFixed(1)}'</div>
+        <div class="bigteam">${m.tm}${scoreTag}</div><div class="livetime">${m.lg} · ${Number(m.min).toFixed(1)}'</div>
       </div>
       <div style="display:flex;align-items:center;gap:16px;margin-top:8px">
         <div class="saldo ${cls}">${m.ema>0?'+':''}${Number(m.ema).toFixed(1)}</div>
@@ -415,6 +490,7 @@ function renderRadar(list){
         <div><span>Delta Saldo</span>${deltaHtml}</div>
         <div><span>Ball_conf</span><b style="color:var(--cyan)">${Math.round(Number(m.bconf)*100)}%</b></div>
       </div>
+      ${renderEarlyMarkets(m)}
     </div>`;
   }).join('');
 }
@@ -432,20 +508,76 @@ document.getElementById('ink').oninput=calc;calc();
 
 /* ==== РАСПИСАНИЕ ==== */
 const SCHED=[
- {lig:"А-Лига Австралии (эфиры открыты)",rows:[
-  ["27.12","Аделаида — Мельбурн Сити"],["03.01","Веллингтон — Сидней"],["10.01","Брисбен — Сентрал Кост"],
-  ["17.01","Перт — Аукленд"],["24.01","Мельбурн Виктори — Ньюкасл"],["31.01","Аделаида — Перт"],
-  ["07.02","Сидней — Брисбен"],["14.02","Аукленд — Веллингтон"],["21.02","Сентрал Кост — Мельбурн Сити"],["28.02","Ньюкасл — Аделаида"]]},
- {lig:"Тайская лига 1 (эфиры открыты)",rows:[
-  ["04.01","туры выходного дня"],["11.01","туры выходного дня"],["18.01","туры выходного дня"],
-  ["25.01","туры выходного дня"],["01.02","туры выходного дня"],["08.02","туры выходного дня"],
-  ["15.02","туры выходного дня"],["22.02","туры выходного дня"]]},
- {lig:"Лига чемпионов АФК · Элита (эфиры открыты)",rows:[["08.02","плей-офф · 1-й матч"],["09.02","плей-офф · 2-й матч"]]},
- {lig:"Лига АФК Два · 1/8 финала (эфиры открыты)",rows:[["09.02","1-е матчи"],["11.02","1-е матчи"],["16.02","ответные"],["18.02","ответные"]]},
- {lig:"Товарищеские матчи российских клубов (клубные эфиры)",rows:[
-  ["08.01","старт зимних сборов"],["22.01","ЦСКА — Акрон (эфир клубный)"],["24.01","Локомотив — Ростов (эфир клубный)"],
-  ["07.02","Зимний кубок РПЛ: Краснодар — ЦСКА"],["10.02","Зимний кубок РПЛ: Краснодар — Динамо"],["пары сборов","объявляются за 1–3 дня, эфиры на клубных каналах"]]}
+ {lig:"А-Лига Австралии (YouTube A-Leagues · МСК)",rows:[
+  ["26.12","11:40 Вестерн Сидней — Ньюкасл Джетс"],
+  ["27.12","10:00 Мельбурн Сити — Окленд · 12:00 Аделаида — Сентрал Кост"],
+  ["28.12","11:00 Сидней — Макартур"],
+  ["29.12","11:00 Мельбурн Виктори — Веллингтон Феникс"],
+  ["30.12","11:40 Брисбен Роар — Перт Глори"],
+  ["31.12","11:00 Сентрал Кост — Мельбурн Сити"],
+  ["01.01","07:00 Окленд — Аделаида · 11:00 Вестерн Сидней — Макартур"],
+  ["02.01","07:00 Веллингтон — Ньюкасл · 11:40 Сидней — Брисбен Роар"],
+  ["03.01","09:00 Мельбурн Виктори — Перт Глори"],
+  ["08.01","11:40 Сентрал Кост — Вестерн Сидней · 13:45 Перт — Макартур"],
+  ["09.01","09:00 Ньюкасл — Окленд · 10:00 Брисбен — Виктори · 11:40 Аделаида — Сидней"],
+  ["10.01","09:00 Мельбурн Сити — Веллингтон Феникс"],
+  ["14–15.01","14.01 11:40 Макартур — Веллингтон · 15.01 11:40 Виктори — Окленд"],
+  ["16.01–28.02","туры 14–19: по 6 матчей каждые пт–вс (07:00–13:45 МСК, пары в день тура)"]
+ ]},
+ {lig:"Суперлига Малайзии (YouTube MFL · матчи JDT и туры, МСК)",rows:[
+  ["23.12","15:15 Джохор Дарул Такзим — Селангор (топ-матч тура)"],
+  ["30.12","15:15 Кучинг Сити — Пинанг · 16:00 Мелака — Джохор Дарул Такзим"],
+  ["02–04.01","12-й тур: 02.01 Селангор — Келантан (16:00) · 03.01 ДПММ — Пинанг (15:15)"],
+  ["08–10.01","13-й тур: 09.01 16:00 Келантан — Джохор Дарул Такзим · 10.01 16:00 Стар Сити — Селангор"],
+  ["16.01","16:00 Финал Кубка ФА: Джохор Дарул Такзим — Кучинг Сити"],
+  ["19.01","16:00 Мелака — Джохор Дарул Такзим"],
+  ["26.01","15:15 Кучинг Сити — Джохор Дарул Такзим"],
+  ["03.02","12:00 Сабах — Джохор Дарул Такзим"],
+  ["21.02","16:15 ДПММ — Джохор Дарул Такзим · туры 14–16 по выходным (15:15–16:00 МСК)"]
+ ]},
+ {lig:"Индонезия Super League (Liga1Match / Vidio · МСК)",rows:[
+  ["26.12","11:30 Персебая — Персисам · 15:00 Персия Джакарта — PSS Sleman"],
+  ["27.12","11:30 Персик Кедири — Бхаянгкара · 15:00 PSIM — Персиб Бандунг"],
+  ["28.12","11:30 Персита — Арема"],
+  ["03.01–28.02","туры 18–25: по 9 матчей в туре в слотах 11:30 и 15:00 МСК"]
+ ]},
+ {lig:"Тайская лига 1 (YouTube Thai League · МСК)",rows:[
+  ["26.12","14:00 Бангкок Юн — Бурирам · 15:00 Утхай Тхани — Тай Порт"],
+  ["27.12","14:00 Сукхотхай — Чонбури · 15:00 Лампхун — БГ Патхум"],
+  ["30.12","14:00 Бурирам — БГ Патхум · 14:00 Чианграй — Тай Порт"],
+  ["31.01","14:00 Бангкок Юн — Ратчабури · 14:30 Лампхун — Тай Порт · 15:00 Чианграй — Бурирам"],
+  ["06.02","14:00 Аюттхая — Сисакет · 14:30 Расисалай — БГ Патхум · 15:00 Сукхотхай — Прачуап"],
+  ["07.02","14:00 Паттани — Утхай Тхани · 15:00 Районг — Чонбури"],
+  ["13–28.02","туры 18–20: каждые сб–вс в окне 14:00–15:30 МСК"]
+ ]},
+ {lig:"Японская J1 League (YouTube J.LEAGUE International · рестарт, МСК)",rows:[
+  ["13.02","21-й тур: 07:00 Киото — Маринос · 07:45 Сересо — Гамба · 09:00 Виссел Кобе — Кавасаки"],
+  ["14.02","21-й тур: 08:00 Токио Верди — Урава Ред Даймондс"],
+  ["20–21.02","22-й тур: 20.02 08:00 Сересо — Виссел Кобе · 08:25 Урава — Касима · 21.02 08:00 Маринос — Матида"],
+  ["24.02","25-й тур (мидуик): 13:00 Виссел Кобе — Гамба · 13:00 Матида — Касима Антлерс"],
+  ["27.02","23-й тур: 07:55 Кавасаки — Матида · 09:00 Маринос — Сересо · 09:05 Нагоя — Урава"]
+ ]},
+ {lig:"Египетская Премьер-лига (ON Time Sports / Kora Plus · МСК)",rows:[
+  ["27.12","18:00 Газль — Эль-Гуна · 21:00 Замалек — Пирамидс · 21:00 Аль-Масри — Модерн"],
+  ["28.12","18:00 Смуха — ЗЕД · 21:00 Аль-Иттихад — Аль-Ахли"],
+  ["29.12","18:00 Петроджет — Аль-Кана · 21:00 Ceramica Cleopatra — Тала Аль Гаиш"],
+  ["04.01","18:00 Пирамидс — Эраб · 21:00 Замалек — Вади Дегла · 21:00 Смуха — Модерн"],
+  ["05.01","18:00 Эль-Гуна — Аль-Ахли · 21:00 Петроджет — ЕНППИ · 21:00 Газль — ЗЕД"],
+  ["06.01","21:00 Нац. банк — Аль-Иттихад · 21:00 Аль-Масри — Ceramica Cleopatra"],
+  ["26.01","18:00 Модерн — Abou Qir · 21:00 Аль-Иттихад — Смуха · 21:00 Вади Дегла — Газль"],
+  ["01–28.02","туры 16–19: по 10 матчей в туре в слотах 18:00 и 21:00 МСК"]
+ ]},
+ {lig:"WINLINE Зимний кубок РПЛ и ЛЧ АФК Элита (МСК)",rows:[
+  ["31.01","Зимний кубок РПЛ: 15:45 ЦСКА — Динамо · 20:00 Краснодар — Локомотив"],
+  ["04.02","Зимний кубок РПЛ: 15:00 Спартак — ЦСКА · 19:30 Зенит — Краснодар"],
+  ["07.02","Зимний кубок РПЛ: 14:30 Динамо — Спартак · 20:00 Локомотив — Зенит"],
+  ["08.02","ЛЧ АФК Элита: 16:45 Пахтакор — Эстегляль · 21:15 Аль-Наср · 21:15 Аль-Иттихад"],
+  ["09.02","ЛЧ АФК: 13:00 Шанхай Порт — Тай Порт · 13:45 Ньюкасл Джетс — Джохор ДТ · 19:00 Аль-Хиляль"],
+  ["09–10.02","Зимний кубок РПЛ: 09.02 матчи за 5-е и 3-е места · 10.02 19:00 Финал"],
+  ["15–16.02","ЛЧ АФК (8-й тур): 15.02 21:15 Аль-Хиляль — Пахтакор · 16.02 13:00 Бурирам — Виссел Кобе"]
+ ]}
 ];
+
 document.getElementById('sched').innerHTML=SCHED.map(g=>
  `<div class="lig">${g.lig}</div><div class="panel sched">`+
  g.rows.map(r=>`<div class="row"><span class="d">${r[0]}</span><span class="lgg"></span><span>${r[1]}</span></div>`).join('')+`</div>`
@@ -472,20 +604,22 @@ const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : 
 if (tg) {
   tg.ready();
   tg.expand();
-  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-  if (u) {
-    const name = u.username ? '@' + u.username : u.first_name;
-    document.getElementById('tg-user-badge').textContent = `★ ${name} · СТАТУС РАННЕГО ДОСТУПА АКТИВЕН`;
-  }
 }
+updateUserBadge();
 
-const API_BASE = ""; // Сюда впишем адрес нашего FastAPI-шлюза на сервере 195.208.93.161
+// Впишите сюда HTTPS-ссылку туннеля cloudflared (например: "https://trycloudflare.com")
+const API_BASE = "";
+
 async function syncLiveFromServer() {
   if (!API_BASE) return;
   try {
-    const res = await fetch(`${API_BASE}/api/live_state`);
+    const res = await fetch(`${API_BASE}/api/live_state?uid=${USER_UID}`);
     if (!res.ok) return;
     const data = await res.json();
+    if (data.tier && data.tier !== USER_TIER) {
+      USER_TIER = data.tier;
+      updateUserBadge();
+    }
     if (data.matches && data.matches.length) {
       document.getElementById('gpu-status').textContent = `● GPU T4 · ПОТОКОВ: ${data.matches.length}`;
       renderRadar(data.matches);
@@ -496,24 +630,59 @@ setInterval(syncLiveFromServer, 3000);
 
 /* ==== ОПЛАТА ЧЕРЕЗ TELEGRAM BOT (DEEP LINK) ==== */
 function openBotPlan(param) {
-  const botUrl = "https://t.me" + "/letsspotbot?start=" + param;
-  if (window.Telegram && window.Telegram.WebApp) {
-    window.Telegram.WebApp.openTelegramLink(botUrl);
-    setTimeout(function() { window.Telegram.WebApp.close(); }, 300);
+  const url = ["https:/", "t.me", "letsspotbot?start=" + param].join("/");
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink(url);
   } else {
-    window.location.href = botUrl;
+    window.open(url, '_blank');
   }
 }
+
 function payFree() {
-  openBotPlan("observer");
+  openBotPlan('observer');
 }
 function payRub(sum) {
-  openBotPlan(sum === 990 ? "buy_early" : "buy_saldo");
+  openBotPlan(sum === 990 ? 'buy_early' : 'buy_saldo');
 }
 function payStars(stars) {
-  openBotPlan(stars === 590 ? "stars_early" : "stars_saldo");
+  openBotPlan(stars === 590 ? 'stars_early' : 'stars_saldo');
 }
-
 </script>
 </body>
 </html>
+<script>
+function schedDate(s){
+  const m = s.match(/(\d{2})\.(\d{2})/);
+  if(!m) return null;
+  const d = +m[1], mo = +m[2];
+  // 12-й месяц — 2026 год, 01–02 — 2027-й
+  return new Date(mo === 12 ? 2026 : 2027, mo - 1, d);
+}
+
+function renderSched(){
+  const box = document.getElementById('tab-sched');
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let html = '<div class="badge">SCHEDULE</div><h2>ЭФИРНАЯ СЕТКА</h2>';
+
+  SCHED.forEach(league => {
+    const rows = league.rows
+      .map(r => ({ raw: r, date: schedDate(r[0]) }))
+      .sort((a,b) => (a.date?.getTime() ?? Infinity) - (b.date?.getTime() ?? Infinity));
+
+    html += `<div class="league-block"><h3>${league.lig}</h3><ul class="sched-list">`;
+    rows.forEach(r => {
+      const isBlock = !r.date;
+      const isToday = r.date && r.date.getTime() === today.getTime();
+      const isNext = r.date && r.date > today && r.date - today < 7 * 864e5;
+      const cls = isToday ? 'today' : (isNext ? 'next' : '');
+      const tag = isToday ? ' · СЕГОДНЯ' : (isNext ? ' · скоро' : '');
+      html += `<li class="${cls}"><b>${r.raw[0]}${tag}</b> — ${r.raw[1]}</li>`;
+    });
+    html += '</ul></div>';
+  });
+
+  box.innerHTML = html;
+}
+renderSched();
+</script>
