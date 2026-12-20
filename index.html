@@ -643,7 +643,6 @@ document.getElementById('rep').innerHTML='<tr><th>Матч</th><th>Мин</th><t
  REP.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[3]?'ok':'miss'}">${r[3]?'сбылось':'промах'}</td></tr>`).join('');
 
 /* ==== TELEGRAM WEBAPP & BACKEND BRIDGE ==== */
-
 updateUserBadge();
 
 const API_BASE = "https://" + "paintball-enabling-individual-evaluation" + ".trycloudflare.com";
@@ -651,12 +650,17 @@ const API_BASE = "https://" + "paintball-enabling-individual-evaluation" + ".try
 async function syncLiveFromServer() {
   if (!API_BASE) return;
   try {
-    const res = await fetch(`${API_BASE}/api/live_state?uid=${USER_UID}`);
+    const liveTg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const liveId = (liveTg && liveTg.initDataUnsafe && liveTg.initDataUnsafe.user && liveTg.initDataUnsafe.user.id)
+      ? String(liveTg.initDataUnsafe.user.id)
+      : USER_UID;
+    const res = await fetch(`${API_BASE}/api/live_state?uid=${liveId}`);
     if (!res.ok) return;
     const data = await res.json();
     if (data.tier && data.tier !== USER_TIER) {
       USER_TIER = data.tier;
       updateUserBadge();
+      renderRadar(LIVE_DEMO);
     }
     if (data.matches && data.matches.length) {
       document.getElementById('gpu-status').textContent = `● GPU T4 · ПОТОКОВ: ${data.matches.length}`;
@@ -664,7 +668,10 @@ async function syncLiveFromServer() {
     }
   } catch (e) {}
 }
+syncLiveFromServer();
 setInterval(syncLiveFromServer, 3000);
+
+
 
 /* ==== ОПЛАТА ЧЕРЕЗ TELEGRAM BOT (DEEP LINK) ==== */
 function openBotPlan(param) {
