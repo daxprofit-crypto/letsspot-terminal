@@ -388,9 +388,18 @@ const LIVE_DEMO=[
  {tm:"Окленд — Аделаида",lg:"А-Лига",score:"0:0",min:12.0,ema:1.4,delta:0.45,bconf:0.89,dir:0,ph:"равная игра"}
 ];
 
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
 const urlParams = new URLSearchParams(window.location.search);
 let USER_TIER = urlParams.get('tier') || "free";
-const USER_UID = urlParams.get('uid') || "0";
+const TG_USER_ID = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id)
+  ? String(tg.initDataUnsafe.user.id)
+  : null;
+const USER_UID = urlParams.get('uid') || TG_USER_ID || "0";
+
 
 function updateUserBadge() {
   const badgeEl = document.getElementById('tg-user-badge');
@@ -634,11 +643,7 @@ document.getElementById('rep').innerHTML='<tr><th>Матч</th><th>Мин</th><t
  REP.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[3]?'ok':'miss'}">${r[3]?'сбылось':'промах'}</td></tr>`).join('');
 
 /* ==== TELEGRAM WEBAPP & BACKEND BRIDGE ==== */
-const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-if (tg) {
-  tg.ready();
-  tg.expand();
-}
+
 updateUserBadge();
 
 const API_BASE = "https://" + "paintball-enabling-individual-evaluation" + ".trycloudflare.com";
