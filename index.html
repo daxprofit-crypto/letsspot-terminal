@@ -195,7 +195,8 @@ td{padding:7px 4px;border-bottom:1px solid rgba(29,38,52,.6)}
   <div class="panel" style="margin-top:20px">
     <h3>Технологическая суть</h3>
     <p><b style="color:var(--cyan)">Lets Spot (LS)</b> — платформа пространственной аналитики на базе искусственного интеллекта. Система работает в связке <b>«Мозг + Зрение» на графическом движке Unity Engine</b>: компьютерный глаз считывает геометрию пространства в реальном времени, а нейросеть-трансформер опирается на <b>более 15 000 вручную созданных эталонных моделей</b> в различных сферах и тактических классах.</p>
-    <p>Система смотрит матч глазами компьютера — без счёта на табло, без баз данных и языковых моделей — и фиксирует перелом игры раньше, чем реагирует любая экспертная или live-линия.</p>
+    <p>Система смотрит матч глазами компьютера — без счёта на табло, без баз данных и языковых моделей — и фиксирует перелом раньше, чем реагирует любая экспертная или live-линия.</p>
+    <p>Специально для системы разработан уникальный показатель <b style="color:var(--cyan)">EMA-Сальдо</b> — пульс реального доминирования и ранний триггер перелома игры.</p>
     <h3>Открытый журнал вместо красивых обещаний</h3>
     <p>Каждый сигнал фиксируется в момент появления. Каждый исход попадает в публичный архив — вместе с неудачами и ошибками.</p>
     <p style="color:var(--cyan);font-weight:700">52 проверки бэктеста · 10 матчей · +0,37 дельта над линией</p>
@@ -203,27 +204,26 @@ td{padding:7px 4px;border-bottom:1px solid rgba(29,38,52,.6)}
   <div class="panel">
     <h3>Направление развития: B2C + B2B</h3>
     <p>От спортивного терминала до промышленного ИИ. Мы развиваем платформу сразу в двух контурах:</p>
-    <p>🟢 <b>Футбольный терминал (B2C)</b> — работает сейчас. Специально для футбола в Lets Spot разработан уникальный показатель <b style="color:var(--cyan)">EMA-Сальдо</b> — пульс реального доминирования на поле и ранний триггер перелома игры.</p>
+    <p>🟢 <b>Футбольный контур (B2C)</b> — уже доступен на открытых эфирах.
     <p>🟡 <b>2027</b> — хоккей, падел, волейбол, бильярд.</p>
-    <p>🔵 <b>2028</b> — киберспорт, MMA; отдельный контур требует юридической проработки.</p>
-    <p>⚙️ <b>Промышленный контур (B2B)</b> — пространственный контроль процессов и событий на базе того же ядра «Мозг + Зрение».</p>
+    <p>🔵 <b>2028</b> — киберспорт, MMA, Промышленный B2B.</p>
   </div>
 
   <div class="panel">
     <h3>Вычислительная мощность: от пилота — к 100+ параллельным потокам</h3>
-    <p>В отличие от текстовых ботов и парсеров, Lets Spot вживую «смотрит» каждый кадр трансляции. С расширением вычислительных мощностей покрытие вырастет до 80% событий.</p>
-    <p>• Текущий контур (пилот): 1 GPU-сервер NVIDIA Tesla T4 / L4 ведёт 3–10 событий одновременно в реальном времени.</p>
-    <p>• Целевой масштаб (100+ матчей в лайве): высоконагруженный распределённый GPU-кластер — от 25–30 карт T4 при текущей архитектуре до 8–10 промышленных ускорителей NVIDIA A100 после слияния моделей в единый TensorRT-пайплайн.</p>
+    <p>• Текущий контур: 1 GPU-сервер NVIDIA Tesla T4 / L4 ведёт 3–10 событий одновременно в реальном времени.</p>
+    <p>• Целевой масштаб (100+ событий в лайве): высоконагруженный распределённый GPU-кластер — от 25–30 карт T4 при текущей архитектуре до 8–10 промышленных ускорителей NVIDIA A100 после слияния моделей в единый TensorRT-пайплайн.</p>
+    <p>• Покрытие:  до 80% всех событий.</p>
   </div>
 
   <div class="panel">
     <h3>Что даёт подписка прямо сейчас</h3>
-    <p><b>1. Мгновенные Push-сигналы EDGE.</b> Больше не нужно тратить вечера на просмотр матчей — бот разбудит тебя в секунду, когда EMA-Сальдо пробьёт порог и возникнет перевес над live-линией.</p>
+    <p><b>1. Мгновенные Push-сигналы EDGE.</b> Больше не нужно тратить время на просмотр событий — бот разбудит тебя в секунду, когда EMA-Сальдо пробьёт порог и возникнет перевес над live-линией.</p>
     <p><b>2. Чистая экономия времени.</b> Система на Unity Engine и 15 000+ эталонных моделях сама сканирует геометрию игры за тебя и присылает только проверенные фазовые сдвиги.</p>
     <p><b>3. Честная прозрачность.</b> Каждый сигнал и исход попадают в открытый журнал — вместе с промахами.</p>
     <h3>Окно раннего доступа закрывается по мере роста мощностей</h3>
-    <p>Масштабирование на 100+ параллельных трансляций потребует перехода на промышленный GPU-кластер и пересмотра сетки тарифов в сторону повышения. Заходя сейчас, ты закрепляешь стартовый тариф и статус раннего доступа навсегда.</p>
-    <button class="pay" style="margin-top:14px" onclick="go('sub', document.querySelectorAll('nav button')[4])">Выбрать тариф и закрепить статус →</button>
+    <p>Масштабирование на 100+ параллельных трансляций потребует перехода на промышленный GPU-кластер и пересмотра сетки тарифов в сторону повышения. Становясь клиентом сейчас, ты закрепляешь стартовый тариф и статус раннего доступа.</p>
+    <button class="pay" style="margin-top:14px" onclick="go('sub', document.querySelectorAll('nav button')[4])">Выбрать тариф  →</button>
   </div>
 </section>
 
@@ -240,7 +240,7 @@ td{padding:7px 4px;border-bottom:1px solid rgba(29,38,52,.6)}
 <!-- ============ LIVE ============ -->
 <section class="tab" id="tab-live">
   <h2 style="margin-top:18px">LIVE · радар телеметрии</h2>
-    <p class="note" style="margin-bottom:12px">График событий <b>EMA Saldo</b>, <b>Match Minute</b> и уверенность трекинга <b>Ball_conf</b>. Детализация импульсов комбинаций <b>Delta Saldo</b> доступна с тарифа «Сальдо».</p>
+    <p class="note" style="margin-bottom:12px">График событий <b>EMA Saldo</b>, <b>Match Minute</b> и уверенность трекинга <b>Ball_conf</b>. Детализация импульсов комбинаций <b>Delta Saldo</b> доступна с тарифа «Аналитик».</p>
 
   <div id="radar"></div>
   <div class="panel calc" style="margin-top:18px">
@@ -269,12 +269,12 @@ td{padding:7px 4px;border-bottom:1px solid rgba(29,38,52,.6)}
     <div class="pr">0 ₽</div>
     <ul>
       <li>Открытый журнал и отчёты (включая промахи)</li>
-      <li>График событий с <b>EMA Saldo</b>, <b>Match Minute</b> и <b>Ball_conf</b> (с задержкой 15 минут)</li>
+      <li>1 матч дня в реальном времени без задержки (<b>EMA Saldo</b>, <b>Match Minute</b> и <b>Ball_conf</b>) · действует 30 дней</li>
       <li>Без <b>Delta Saldo</b> (веса комбинаций), push-сигналов EDGE и расчёта вероятностей 1X2</li>
     </ul>
     <button class="pay" onclick="payFree()">Начать бесплатно</button>
   </div>
-  <div class="tarif"><div class="nm">Сальдо</div>
+  <div class="tarif"><div class="nm">Аналитик</div>
     <div class="pr">350 ₽ <small>/мес</small></div>
     <ul>
       <li>Полная телеметрия без задержки: <b>Match Minute</b>, <b>EMA Saldo</b>, <b>Delta Saldo</b> и <b>Ball_conf</b></li>
@@ -288,7 +288,7 @@ td{padding:7px 4px;border-bottom:1px solid rgba(29,38,52,.6)}
   <div class="tarif hot"><div class="nm">Ранний доступ <span style="color:var(--orange);font-size:10px;letter-spacing:1px">ЦЕНА ЗАКРЕПЛЕНА</span></div>
     <div class="pr">990 ₽ <small>/мес — навсегда</small></div>
     <ul>
-      <li>Всё из тарифа «Сальдо» в реальном времени</li>
+      <li>Всё из тарифа «Аналитик» в реальном времени</li>
       <li>Мгновенные push-сигналы EDGE в @letsspotbot</li>
       <li>Вероятности исходов 1X2 и сверка с live-линией</li>
       <li>Приоритет в очереди вычислительных потоков GPU</li>
@@ -305,6 +305,7 @@ td{padding:7px 4px;border-bottom:1px solid rgba(29,38,52,.6)}
       <p><b>Х.2.</b> Все показатели, рассчитываемые нейросетевыми алгоритмами Платформы (включая, но не ограничиваясь: «Индекс силы», «Сальдо активности», «EMA Saldo», «Delta Saldo», «Anchor Model», «Dynamic Activity»), представляют собой исключительно математическую интерпретацию текущих пространственно-временных данных видеопотока относительно исторических эталонных моделей.</p>
       <p><b>Х.3.</b> Данные Платформы не являются гарантией, обещанием или достоверным прогнозом итогового счёта или отдельных событий спортивного соревнования. Спортивные мероприятия характеризуются высокой степенью неопределённости; совпадение текущей игровой модели с эталонной фиксирует лишь статистическое сходство в конкретный момент времени и не предопределяет дальнейшее развитие матча.</p>
       <p><b>Х.4.</b> Пользователь самостоятельно и на свой риск принимает любые решения на основе информации, полученной с помощью Платформы. Правообладатель и Лицензиар не несут ответственности за любые прямые или косвенные убытки, упущенную выгоду или расходы Пользователя, возникшие в результате использования данных Платформы при взаимодействии со сторонними организациями (включая букмекерские компании и медиасервисы).</p>
+      <p><b>Х.5.</b> Пользователю запрещается передача или совместное использование аккаунта третьим лицам, публичная демонстрация интерфейса, копирование, пересылка или ретрансляция телеметрии, котировок и push-сигналов в сторонние каналы, чаты и боты. Нарушение данного условия влечёт немедленную блокировку доступа без возврата стоимости подписки, а также выплаты компенсации за незаконное использование материалов сервиса в соответствии с законодательством РФ.</p> 
       <p><b>Условия подписки.</b> Доступ предоставляется на 30 дней с момента оплаты. Продление — только по явному действию Пользователя: за 3 дня до окончания срока бот направляет уведомление с платёжной ссылкой; автоматических списаний нет. Отмена доступна в один клик в настройках бота; оплаченный период не переносится.</p>
     </div>
   </div>
@@ -315,7 +316,7 @@ td{padding:7px 4px;border-bottom:1px solid rgba(29,38,52,.6)}
   <h2 style="margin-top:18px">Отчёт · открытый журнал</h2>
   <div class="kpi">
     <div><b>52</b><span>ПРОВЕРКИ</span></div>
-    <div><b style="color:var(--green)">44</b><span>ПОДТВЕРЖДЕНО</span></div>
+    <div><b style="color:var(--green)">44</b><span>ПОПАДАНИЕ</span></div>
     <div><b>84,6%</b><span>ТОЧНОСТЬ</span></div>
   </div>
   <div class="panel">
@@ -327,7 +328,7 @@ td{padding:7px 4px;border-bottom:1px solid rgba(29,38,52,.6)}
 </div>
 
 <nav>
-  <button class="active" onclick="go('intro',this)">Вход</button>
+  <button class="active" onclick="go('intro',this)">ПРОЕКТ</button>
   <button onclick="go('shop',this)">Витрина</button>
   <button onclick="go('live',this)">Live</button>
   <button onclick="go('sched',this)">Расписание</button>
@@ -372,7 +373,7 @@ document.getElementById('cards').innerHTML=MATCHES.map(m=>{
       <div class="px">Х ${(m.p.x*100).toFixed(0)}%<div class="bar"><i style="width:${m.p.x*100}%"></i></div></div>
       <div class="p2">П2 ${(m.p.p2*100).toFixed(0)}%<div class="bar"><i style="width:${m.p.p2*100}%"></i></div></div>
     </div>
-    <div class="verd ${m.res?'w':'l'}">${m.res?'подтверждено':'промах'}</div>
+    <div class="verd ${m.res?'w':'l'}">${m.res?'попадание':'промах'}</div>
     <div class="brier">СВЕРКА С ЛИНИЕЙ · Brier, ниже — точнее
       ${brierRow('Система',m.bs,'#2ecc71')}
       ${brierRow('Линия рынка',m.bl,'#ff5a5a')}
@@ -410,8 +411,8 @@ function updateUserBadge() {
   const tierBadge = USER_TIER === 'early'
     ? 'СТАТУС РАННЕГО ДОСТУПА АКТИВЕН'
     : USER_TIER === 'saldo'
-      ? 'ТАРИФ «САЛЬДО» АКТИВЕН'
-      : 'РЕЖИМ НАБЛЮДАТЕЛЯ (ЗАДЕРЖКА 15 МИН)';
+      ? 'ТАРИФ «Аналитик» АКТИВЕН'
+      : 'РЕЖИМ НАБЛЮДАТЕЛЯ (1 МАТЧ ДНЯ · 30 ДНЕЙ)';
   badgeEl.textContent = `★ ${name}${tierBadge}`;
 }
 
@@ -460,7 +461,7 @@ function renderEarlyMarkets(m) {
 
   return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px">
-      <span style="color:var(--cyan);font-weight:700">ВЕРОЯТНОСТИ И FAIR-КЭФЫ</span>
+      <span style="color:var(--cyan);font-weight:700">ВЕРОЯТНОСТИ И FAIR-Линия</span>
       ${edgeBadge}
     </div>
     <div class="probb" style="margin:4px 0">
@@ -476,17 +477,31 @@ function renderEarlyMarkets(m) {
 function renderRadar(list){
   const canSeeDelta = (USER_TIER === "saldo" || USER_TIER === "early");
   document.getElementById('radar').innerHTML=list.map(m=>{
+    const scoreTag = m.score ? ` · ${m.score}` : '';
+    if (m.locked && USER_TIER === "free") {
+      return `<div class="livecard" style="opacity:.92">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div class="bigteam">${m.tm}${scoreTag}</div><div class="livetime">${m.lg} · ${Number(m.min).toFixed(1)}'</div>
+        </div>
+        <div style="margin-top:12px;padding:14px 12px;border-radius:12px;background:#0b111b;border:1px dashed #2a3952;text-align:center">
+          <div style="font-size:12px;color:#aab6c8;margin-bottom:8px">🔒 ${m.ph || "Другие матчи тура доступны на платных тарифах"}</div>
+          <button class="pay" style="margin-top:8px;padding:9px 12px;font-size:12px" onclick="go('sub', document.querySelectorAll('nav button')[4])">Открыть все матчи тура →</button>
+        </div>
+      </div>`;
+    }
     const cls=m.ema>5?'pos':m.ema<-5?'neg':'mid';
     const pts=Array.from({length:40},(_,i)=>((Math.sin(i/3)*12+(i%7===0?14:0))*(m.dir||1))+20).map((y,i)=>`${i*10},${40-Math.max(2,Math.min(38,y))}`).join(' ');
     const col=m.dir>0?'#2ecc71':m.dir<0?'#ff5a5a':'#aab6c8';
-    const scoreTag = m.score ? ` · ${m.score}` : '';
     const deltaHtml = canSeeDelta
       ? `<b style="color:${m.delta>=0?'#2ecc71':'#ff5a5a'}">${m.delta>=0?'+':''}${Number(m.delta).toFixed(2)}</b>`
       : `<b style="color:var(--orange);font-size:11px;cursor:pointer" onclick="go('sub', document.querySelectorAll('nav button')[4])">🔒 350 ₽</b>`;
+    const uptimeSec = m.lat_ms ? (Number(m.lat_ms) / 1000).toFixed(2) : '0.08';
+    const uptimeBadge = ` · <span style="color:var(--green)">UPTIME ${uptimeSec}с</span>`;
     return `<div class="livecard">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <div class="bigteam">${m.tm}${scoreTag}</div><div class="livetime">${m.lg} · ${Number(m.min).toFixed(1)}'</div>
+        <div class="bigteam">${m.tm}${scoreTag}</div><div class="livetime">${m.lg} · ${Number(m.min).toFixed(1)}'${uptimeBadge}</div>
       </div>
+
       <div style="display:flex;align-items:center;gap:16px;margin-top:8px">
         <div class="saldo ${cls}">${m.ema>0?'+':''}${Number(m.ema).toFixed(1)}</div>
         <span class="phase">${m.ph}</span>
@@ -640,7 +655,7 @@ const REP=[
  ["Текстильщик — Енисей","74'","WIN Енисей (срез)",1]
 ];
 document.getElementById('rep').innerHTML='<tr><th>Матч</th><th>Мин</th><th>Сигнал</th><th>Итог</th></tr>'+
- REP.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[3]?'ok':'miss'}">${r[3]?'сбылось':'промах'}</td></tr>`).join('');
+ REP.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[3]?'ok':'miss'}">${r[3]?'попадание':'промах'}</td></tr>`).join('');
 
 /* ==== TELEGRAM WEBAPP & BACKEND BRIDGE ==== */
 updateUserBadge();
@@ -657,21 +672,21 @@ async function syncLiveFromServer() {
     const res = await fetch(`${API_BASE}/api/live_state?uid=${liveId}`);
     if (!res.ok) return;
     const data = await res.json();
-    if (data.tier && data.tier !== USER_TIER) {
+
+       if (data.tier) {
       USER_TIER = data.tier;
       updateUserBadge();
-      renderRadar(LIVE_DEMO);
     }
     if (data.matches && data.matches.length) {
       document.getElementById('gpu-status').textContent = `● GPU T4 · ПОТОКОВ: ${data.matches.length}`;
       renderRadar(data.matches);
+    } else if (data.tier) {
+      renderRadar(LIVE_DEMO);
     }
   } catch (e) {}
 }
 syncLiveFromServer();
 setInterval(syncLiveFromServer, 3000);
-
-
 
 /* ==== ОПЛАТА ЧЕРЕЗ TELEGRAM BOT (DEEP LINK) ==== */
 function openBotPlan(param) {
